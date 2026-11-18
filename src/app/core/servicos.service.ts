@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { collection, doc, getDocs, orderBy, query, writeBatch } from 'firebase/firestore';
+import { QuerySnapshot, collection, doc, getDocs, getDocsFromCache, orderBy, query, writeBatch } from 'firebase/firestore';
 import { AuthService } from './auth.service';
 import { db } from './firestore';
 import { Servico } from './modelos';
@@ -17,13 +17,20 @@ export class ServicosService {
   constructor(private auth: AuthService) {}
 
   async listar(): Promise<Servico[]> {
-    const snap = await getDocs(query(collection(db, 'servicos'), orderBy('ordem')));
-    if (!snap.empty) {
+    const q = query(collection(db, 'servicos'), orderBy('ordem'));
+    let snap: QuerySnapshot | null = null;
+    try {
+      // Sem internet (modo avião): usa a cópia salva no aparelho.
+      snap = navigator.onLine ? await getDocs(q) : await getDocsFromCache(q);
+    } catch {
+      snap = null;
+    }
+    if (snap && !snap.empty) {
       return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Servico, 'id'>) }));
     }
     // Coleção vazia: o barbeiro cria os serviços padrão; o cliente vê a lista padrão.
     const lista = PADRAO.map((s, i) => ({ id: `servico-${i + 1}`, ...s }));
-    if (this.auth.admin) {
+    if (this.auth.admin && snap && navigator.onLine) {
       const lote = writeBatch(db);
       lista.forEach(({ id, ...dados }) => lote.set(doc(db, 'servicos', id), dados));
       await lote.commit();

@@ -13,6 +13,8 @@ import {
 import { auth } from './firebase';
 import { Perfil } from './modelos';
 
+const CHAVE_PERFIL = 'perfil-barbearia';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   usuario: User | null = null;
@@ -23,9 +25,12 @@ export class AuthService {
   constructor() {
     this.iniciado = new Promise((resolve) => {
       onAuthStateChanged(auth, async (u) => {
-        this.usuario = u;
-        this.perfil = u ? await this.carregarPerfil(u) : null;
-        resolve();
+        try {
+          this.usuario = u;
+          this.perfil = u ? await this.carregarPerfil(u) : null;
+        } finally {
+          resolve(); // nunca deixa o app travado esperando, mesmo sem internet
+        }
       });
     });
   }
@@ -71,6 +76,11 @@ export class AuthService {
 
   async sair(): Promise<void> {
     await signOut(auth);
+    try {
+      localStorage.removeItem(CHAVE_PERFIL);
+    } catch {
+      /* ignora */
+    }
     this.usuario = null;
     this.perfil = null;
   }
@@ -83,11 +93,22 @@ export class AuthService {
 
   /** Lê usuarios/{uid}; se não existir (primeiro acesso), cria como cliente. */
   private async carregarPerfil(u: User, extra?: { nome: string; telefone: string }): Promise<Perfil> {
-    const [{ doc, getDoc, setDoc }, { db }] = await Promise.all([import('firebase/firestore'), import('./firestore')]);
+    const [{ doc, getDoc, getDocFromCache, setDoc }, { db }] = await Promise.all([
+      import('firebase/firestore'),
+      import('./firestore'),
+    ]);
     const ref = doc(db, 'usuarios', u.uid);
-    const snap = await getDoc(ref);
+
+    let snap;
+    try {
+      // Sem internet (modo avião): usa a cópia salva no aparelho.
+      snap = navigator.onLine ? await getDoc(ref) : await getDocFromCache(ref);
+    } catch {
+      return this.perfilSalvo(u);
+    }
+
     if (snap.exists()) {
-      return { uid: u.uid, ...(snap.data() as Omit<Perfil, 'uid'>) };
+      return this.salvarPerfil({ uid: u.uid, ...(snap.data() as Omit<Perfil, 'uid'>) });
     }
     const novo: Omit<Perfil, 'uid'> = {
       nome: extra?.nome || u.displayName || (u.email ?? '').split('@')[0],
@@ -96,7 +117,27 @@ export class AuthService {
       admin: false,
     };
     await setDoc(ref, novo);
-    return { uid: u.uid, ...novo };
+    return this.salvarPerfil({ uid: u.uid, ...novo });
+  }
+
+  private salvarPerfil(p: Perfil): Perfil {
+    try {
+      localStorage.setItem(CHAVE_PERFIL, JSON.stringify(p));
+    } catch {
+      /* ignora */
+    }
+    return p;
+  }
+
+  /** Último perfil visto neste aparelho (para abrir offline); sem ele, entra como cliente. */
+  private perfilSalvo(u: User): Perfil {
+    try {
+      const p = JSON.parse(localStorage.getItem(CHAVE_PERFIL) ?? 'null') as Perfil | null;
+      if (p?.uid === u.uid) return p;
+    } catch {
+      /* ignora */
+    }
+    return { uid: u.uid, nome: u.displayName ?? '', telefone: '', email: u.email ?? '', admin: false };
   }
 }
 
