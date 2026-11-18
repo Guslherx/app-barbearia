@@ -1,3 +1,11 @@
 <ion-app>
+  <ion-fab-button
+    class="theme-toggle"
+    size="small"
+    (click)="theme.alternar()"
+    [attr.aria-label]="theme.tema === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'"
+  >
+    <ion-icon [name]="theme.tema === 'dark' ? 'sunny' : 'moon'"></ion-icon>
+  </ion-fab-button>
   <ion-router-outlet></ion-router-outlet>
 </ion-app>

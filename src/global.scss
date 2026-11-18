@@ -33,5 +33,45 @@
  */
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+@import "@ionic/angular/css/palettes/dark.class.css";
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+/**
+ * Tema do app (claro / escuro)
+ * O tema escuro é ativado pela classe .ion-palette-dark no <html>
+ * (controlada pelo ThemeService).
+ */
+:root {
+  --app-gold: #d4af37;
+  --app-gold-text: #7a5f00; /* dourado escuro: contraste AA sobre fundo claro */
+  --app-bg: #faf8f3;
+  --app-surface: #ffffff;
+  --app-text: #1a1a1d;
+  --app-muted: #5f5f66;
+  --app-border: #c9c5ba;
+
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text);
+}
+
+:root.ion-palette-dark {
+  --app-gold-text: #d4af37;
+  --app-bg: #1a1a1d;
+  --app-surface: #262629;
+  --app-text: #ffffff;
+  --app-muted: #a8a8b0;
+  --app-border: #555555;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: 8px;
+  z-index: 1000;
+  --background: var(--app-surface);
+  --color: var(--app-gold-text);
+  --border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}

@@ -1,12 +1,12 @@
 /* Fundo Geral */
 ion-content {
-    --background: #1A1A1D;
+    --background: var(--app-bg);
 }
 
 /* Cabeçalho */
 .header-toolbar {
-    --background: #1A1A1D;
-    --color: #D4AF37;
+    --background: var(--app-bg);
+    --color: var(--app-gold-text);
 
     ion-title {
         font-weight: bold;
@@ -14,7 +14,7 @@ ion-content {
     }
 
     ion-icon {
-        color: #888888;
+        color: var(--app-muted);
     }
 }
 
