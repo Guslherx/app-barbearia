@@ -49,3 +49,23 @@ Com Java instalado:
 firebase emulators:start --only auth,firestore
 npx ng serve --configuration emulador
 ```
+
+## Recursos PWA do checklist
+
+| Recurso | Onde está |
+|---|---|
+| Ícone próprio | `src/assets/icons/` e `src/manifest.webmanifest` |
+| Splash própria | manifest (Android), `src/assets/splash/` + `index.html` (iOS) |
+| Lighthouse > 90 | build de produção (`npm run build`) |
+| Abre no modo avião | service worker do Angular + cache local do Firestore |
+| Contador no ícone | `src/app/core/avisos.service.ts` (`navigator.setAppBadge`) |
+| Notificações | `src/app/core/avisos.service.ts` (botão "Ativar notificações") |
+| Sincronização em segundo plano | `src/app/core/sincronizacao.service.ts` + `src/sw.js` (evento `sync`) |
+
+Observações:
+- O contador aparece no ícone do app **instalado** no computador (Chrome/Edge) e no iPhone (iOS 16.4+).
+  No Android o sistema mostra só um ponto quando há notificação.
+- As notificações são disparadas pelo próprio app (aberto ou em segundo plano). Push com o app
+  totalmente fechado exige Cloud Functions + FCM (plano Blaze do Firebase).
+- O evento `sync` (Background Sync) existe no Chrome/Android; nos outros navegadores o envio
+  acontece quando o app detecta que a internet voltou.

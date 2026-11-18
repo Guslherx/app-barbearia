@@ -7,6 +7,7 @@ import { CarrinhoService } from '../core/carrinho.service';
 import { formatarPreco, horaAtual, proximosDias } from '../core/datas';
 import { HorarioIndisponivelError, HorariosService } from '../core/horarios.service';
 import { Dia, Horario } from '../core/modelos';
+import { SincronizacaoService } from '../core/sincronizacao.service';
 
 @Component({
   selector: 'app-agendamento',
@@ -32,6 +33,7 @@ export class AgendamentoPage implements OnInit, OnDestroy {
     private auth: AuthService,
     private router: Router,
     private alert: AlertController,
+    private sincronizacao: SincronizacaoService,
   ) {}
 
   ngOnInit(): void {
@@ -88,10 +90,27 @@ export class AgendamentoPage implements OnInit, OnDestroy {
     const h = this.horarioSelecionado;
     if (!perfil || !h) return;
 
+    const dia = this.dias.find((d) => d.data === this.diaSelecionado)?.rotulo ?? '';
+
+    // Sem internet: guarda o pedido e envia sozinho quando a conexão voltar (sincronização em segundo plano).
+    if (!navigator.onLine) {
+      await this.sincronizacao.guardar(h, dia, this.carrinho.itens);
+      const a = await this.alert.create({
+        header: 'Sem internet 📶',
+        message: `Seu agendamento de ${dia} às ${h.inicio} foi guardado e será enviado automaticamente quando a conexão voltar.`,
+        buttons: ['OK'],
+        backdropDismiss: false,
+      });
+      await a.present();
+      await a.onDidDismiss();
+      this.carrinho.limpar();
+      await this.router.navigateByUrl('/servicos', { replaceUrl: true });
+      return;
+    }
+
     this.salvando = true;
     try {
       await this.horariosService.reservar(h.id, perfil, this.carrinho.itens);
-      const dia = this.dias.find((d) => d.data === this.diaSelecionado)?.rotulo ?? '';
       const a = await this.alert.create({
         header: 'Horário marcado com sucesso!',
         message: `${dia} às ${h.inicio} • ${this.carrinho.resumo}`,

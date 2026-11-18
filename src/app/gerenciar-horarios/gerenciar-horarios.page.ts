@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { ActionSheetController, AlertController, ToastController } from '@ionic/angular/lazy';
 import { Unsubscribe } from 'firebase/firestore';
 import { AuthService, mensagemErro } from '../core/auth.service';
+import { AvisosService } from '../core/avisos.service';
 import { formatarPreco, proximosDias } from '../core/datas';
 import { HorariosService } from '../core/horarios.service';
 import { Dia, Horario } from '../core/modelos';
@@ -32,10 +33,17 @@ export class GerenciarHorariosPage implements OnInit, OnDestroy {
     private alert: AlertController,
     private actionSheet: ActionSheetController,
     private toast: ToastController,
+    public avisos: AvisosService,
   ) {}
 
   ngOnInit(): void {
     this.observar();
+    this.avisos.iniciar(); // contador no ícone + aviso de novo agendamento
+  }
+
+  async ativarNotificacoes(): Promise<void> {
+    await this.avisos.pedirPermissao();
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -118,6 +126,7 @@ export class GerenciarHorariosPage implements OnInit, OnDestroy {
   }
 
   async sair(): Promise<void> {
+    this.avisos.encerrar();
     await this.auth.sair();
     await this.router.navigateByUrl('/login', { replaceUrl: true });
   }

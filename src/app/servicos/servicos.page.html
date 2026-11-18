@@ -13,6 +13,12 @@
           <ion-label>Gerenciar horários</ion-label>
         </ion-item>
       </ion-menu-toggle>
+      <ion-menu-toggle [autoHide]="false" *ngIf="avisos.podePedirPermissao">
+        <ion-item button (click)="ativarNotificacoes()" detail="false">
+          <ion-icon name="notifications-outline" slot="start"></ion-icon>
+          <ion-label>Ativar notificações</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
       <ion-menu-toggle [autoHide]="false">
         <ion-item button (click)="sair()" detail="false">
           <ion-icon name="log-out-outline" slot="start"></ion-icon>

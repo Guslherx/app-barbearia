@@ -24,6 +24,11 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               {
+                "glob": "sw.js",
+                "input": "src",
+                "output": "/"
+              },
+              {
                 "glob": "manifest.webmanifest",
                 "input": "src",
                 "output": "/"
