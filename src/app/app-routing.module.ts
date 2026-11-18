@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { adminGuard, logadoGuard, visitanteGuard } from './core/guards';
 
 const routes: Routes = [
   {
@@ -13,22 +14,27 @@ const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [visitanteGuard],
     loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
   },
   {
     path: 'cadastro',
+    canActivate: [visitanteGuard],
     loadChildren: () => import('./cadastro/cadastro.module').then( m => m.CadastroPageModule)
   },
   {
     path: 'servicos',
+    canActivate: [logadoGuard],
     loadChildren: () => import('./servicos/servicos.module').then( m => m.ServicosPageModule)
   },
   {
     path: 'agendamento',
+    canActivate: [logadoGuard],
     loadChildren: () => import('./agendamento/agendamento.module').then( m => m.AgendamentoPageModule)
   },
   {
     path: 'gerenciar-horarios',
+    canActivate: [adminGuard],
     loadChildren: () => import('./gerenciar-horarios/gerenciar-horarios.module').then( m => m.GerenciarHorariosPageModule)
   },
 ];

@@ -1,83 +1,81 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="header-toolbar">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/cadastro" icon="arrow-back-outline" text=""></ion-back-button>
-    </ion-buttons>
-    <ion-title>Serviços</ion-title>
-    <ion-buttons slot="end">
-      <ion-button>
-        <ion-icon name="ellipsis-vertical"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<!-- 1. Menu Lateral -->
+<ion-menu side="end" contentId="main-content" menuId="menu-servicos">
+  <ion-header>
+    <ion-toolbar class="header-toolbar">
+      <ion-title>Olá, {{ nomeUsuario }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content>
+    <ion-list>
+      <ion-menu-toggle [autoHide]="false" *ngIf="admin">
+        <ion-item button routerLink="/gerenciar-horarios" detail="false">
+          <ion-icon name="alarm" slot="start"></ion-icon>
+          <ion-label>Gerenciar horários</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+      <ion-menu-toggle [autoHide]="false">
+        <ion-item button (click)="sair()" detail="false">
+          <ion-icon name="log-out-outline" slot="start"></ion-icon>
+          <ion-label>Sair</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+    </ion-list>
+  </ion-content>
+</ion-menu>
 
-<ion-content class="ion-padding">
-  
-  <!-- Serviço 1: Selecionado -->
-  <div class="servico-card selecionado">
-    <ion-item lines="none" class="servico-item">
-      <ion-thumbnail slot="start">
-        <img src="../../assets/icon/favicon.png" alt="logo" />
-      </ion-thumbnail>
-      <ion-label>
-        <h2>LUZES</h2>
-        <p>R$ 30,00 • 45 MIN</p>
-      </ion-label>
-      <ion-icon name="checkmark" slot="end" class="icon-check"></ion-icon>
-    </ion-item>
-  </div>
+<!-- 2. Conteúdo Principal da Página -->
+<div class="ion-page" id="main-content">
 
-  <!-- Serviço 2: Selecionado -->
-  <div class="servico-card selecionado">
-    <ion-item lines="none" class="servico-item">
-      <ion-thumbnail slot="start">
-        <img src="../../assets/icon/favicon.png" alt="logo" />
-      </ion-thumbnail>
-      <ion-label>
-        <h2>BARBA</h2>
-        <p>R$ 20,00 • 15 MIN</p>
-      </ion-label>
-      <ion-icon name="checkmark" slot="end" class="icon-check"></ion-icon>
-    </ion-item>
-  </div>
+  <ion-header class="ion-no-border">
+    <ion-toolbar class="header-toolbar">
+      <ion-title>Serviços</ion-title>
+      <ion-buttons slot="end">
+        <app-theme-toggle></app-theme-toggle>
+        <ion-menu-button menu="menu-servicos" aria-label="Abrir menu"></ion-menu-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
 
-  <!-- Serviço 3: Não Selecionado -->
-  <div class="servico-card">
-    <ion-item lines="none" class="servico-item">
-      <ion-thumbnail slot="start">
-        <img src="../../assets/icon/favicon.png" alt="logo" />
-      </ion-thumbnail>
-      <ion-label>
-        <h2>CORTE/BARBA</h2>
-        <p>R$ 60,00 • 45 MIN</p>
-      </ion-label>
-      <ion-icon name="add" slot="end" class="icon-add"></ion-icon>
-    </ion-item>
-  </div>
+  <ion-content class="ion-padding">
 
-  <!-- Serviço 4: Não Selecionado -->
-  <div class="servico-card">
-    <ion-item lines="none" class="servico-item">
-      <ion-thumbnail slot="start">
-        <img src="../../assets/icon/favicon.png" alt="logo" />
-      </ion-thumbnail>
-      <ion-label>
-        <h2>CORTE DEGRADÊ / FADE</h2>
-        <p>R$ 45,00 • 45 MIN</p>
-      </ion-label>
-      <ion-icon name="add" slot="end" class="icon-add"></ion-icon>
-    </ion-item>
-  </div>
+    <div class="vazio" *ngIf="carregando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
 
-</ion-content>
+    <p class="msg-erro" *ngIf="erro" role="alert">{{ erro }}</p>
 
-<!-- Rodapé Fixo -->
-<ion-footer class="ion-no-border">
-  <ion-button expand="block" class="btn-avancar">
-    Avançar
-  </ion-button>
-  <div class="footer-total">
-    <p>Total: R$ 50,00 • Tempo: 60 min</p>
-  </div>
-</ion-footer>
+    <div
+      class="servico-card"
+      *ngFor="let s of servicos"
+      [class.selecionado]="carrinho.selecionado(s)"
+    >
+      <ion-item lines="none" class="servico-item" button detail="false" (click)="carrinho.alternar(s)"
+        [attr.aria-pressed]="carrinho.selecionado(s)">
+        <ion-thumbnail slot="start">
+          <img src="assets/icons/icon.svg" alt="" width="56" height="56" />
+        </ion-thumbnail>
+        <ion-label>
+          <h2>{{ s.nome }}</h2>
+          <p>{{ preco(s.preco) }} • {{ s.duracao }} MIN</p>
+        </ion-label>
+        <ion-icon [name]="carrinho.selecionado(s) ? 'checkmark' : 'add'" slot="end"
+          [class.icon-check]="carrinho.selecionado(s)" [class.icon-add]="!carrinho.selecionado(s)"></ion-icon>
+      </ion-item>
+    </div>
+
+  </ion-content>
+
+  <!-- Rodapé Fixo -->
+  <ion-footer class="ion-no-border">
+    <ion-button expand="block" class="btn-avancar" [disabled]="!carrinho.itens.length" (click)="avancar()">
+      Avançar
+    </ion-button>
+    <div class="footer-total">
+      <p *ngIf="carrinho.itens.length; else nenhum">
+        Total: {{ preco(carrinho.total) }} • Tempo: {{ carrinho.duracao }} min
+      </p>
+      <ng-template #nenhum><p>Selecione um ou mais serviços</p></ng-template>
+    </div>
+  </ion-footer>
+
+</div>
