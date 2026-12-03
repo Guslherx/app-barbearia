@@ -1,12 +1,16 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="header-toolbar">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/agendamento" icon="arrow-back-outline" text=""></ion-back-button>
+      <ion-back-button defaultHref="/servicos" icon="arrow-back-outline" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>Gerenciar Horarios</ion-title>
     <ion-buttons slot="end">
-      <ion-button>
-        <ion-icon name="ellipsis-vertical"></ion-icon>
+      <ion-button *ngIf="avisos.podePedirPermissao" (click)="ativarNotificacoes()" aria-label="Ativar notificações">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+      </ion-button>
+      <app-theme-toggle></app-theme-toggle>
+      <ion-button (click)="sair()" aria-label="Sair">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -16,80 +20,49 @@
 
   <!-- Carrossel de Datas -->
   <div class="datas-container">
-    <button class="data-chip selecionado">
-      <ion-icon name="checkmark"></ion-icon> Hoje (02/Set)
+    <button
+      *ngFor="let d of dias"
+      class="data-chip"
+      [class.selecionado]="d.data === diaSelecionado"
+      [attr.aria-pressed]="d.data === diaSelecionado"
+      (click)="selecionarDia(d.data)"
+    >
+      <ion-icon name="checkmark" *ngIf="d.data === diaSelecionado"></ion-icon> {{ d.rotulo }}
     </button>
-    <button class="data-chip">Amanhã (03/Set)</button>
-    <button class="data-chip">Quinta (04/Set)</button>
   </div>
+
+  <p class="msg-erro" *ngIf="erro" role="alert">{{ erro }}</p>
 
   <!-- Lista de Horários -->
   <div class="horarios-lista">
+    <div class="vazio" *ngIf="carregando"><ion-spinner name="crescent"></ion-spinner></div>
 
-    <!-- Horário 1: Disponível -->
-    <div class="horario-card">
-      <div class="horario-info">
-        <ion-icon name="time"></ion-icon>
-        <span>09:00 - 10:00</span>
-      </div>
-      <div class="horario-status disponivel">
+    <p class="vazio" *ngIf="!carregando && !horarios.length">
+      Nenhum horário neste dia. Toque no botão dourado para adicionar.
+    </p>
+
+    <div class="horario-card" *ngFor="let h of horarios">
+      <button class="horario-info" (click)="opcoes(h)" [attr.aria-label]="'Opções do horário ' + h.inicio">
+        <ion-icon [name]="h.status === 'agendado' ? 'person' : 'time'"></ion-icon>
+        <span>{{ h.inicio }} - {{ h.fim }}</span>
+      </button>
+
+      <div class="horario-status disponivel" *ngIf="h.status === 'disponivel'">
         <span>disponivel</span>
-        <ion-icon name="close"></ion-icon>
+        <button class="btn-excluir" (click)="excluir(h)" [attr.aria-label]="'Excluir horário ' + h.inicio">
+          <ion-icon name="close"></ion-icon>
+        </button>
       </div>
-    </div>
 
-    <!-- Horário 2: Disponível -->
-    <div class="horario-card">
-      <div class="horario-info">
-        <ion-icon name="time"></ion-icon>
-        <span>11:00 - 12:00</span>
-      </div>
-      <div class="horario-status disponivel">
-        <span>disponivel</span>
-        <ion-icon name="close"></ion-icon>
-      </div>
+      <button class="horario-status agendado" *ngIf="h.status === 'agendado'" (click)="opcoes(h)">
+        <span>agendado({{ h.clienteNome }})</span>
+      </button>
     </div>
-
-    <!-- Horário 3: Disponível -->
-    <div class="horario-card">
-      <div class="horario-info">
-        <ion-icon name="time"></ion-icon>
-        <span>14:00 - 15:00</span>
-      </div>
-      <div class="horario-status disponivel">
-        <span>disponivel</span>
-        <ion-icon name="close"></ion-icon>
-      </div>
-    </div>
-
-    <!-- Horário 4: Agendado -->
-    <div class="horario-card">
-      <div class="horario-info">
-        <ion-icon name="person"></ion-icon>
-        <span>15:00 - 16:00</span>
-      </div>
-      <div class="horario-status agendado">
-        <span>agendado(Carlos)</span>
-      </div>
-    </div>
-
-    <!-- Horário 5: Disponível -->
-    <div class="horario-card">
-      <div class="horario-info">
-        <ion-icon name="time"></ion-icon>
-        <span>18:00-19:00</span>
-      </div>
-      <div class="horario-status disponivel">
-        <span>disponivel</span>
-        <ion-icon name="close"></ion-icon>
-      </div>
-    </div>
-
   </div>
 
   <!-- Botão Flutuante (Add Horário) -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button class="fab-dourado">
+    <ion-fab-button class="fab-dourado" (click)="adicionar()" aria-label="Adicionar horário">
       <ion-icon name="alarm"></ion-icon>
     </ion-fab-button>
   </ion-fab>

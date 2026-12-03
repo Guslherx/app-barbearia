@@ -1,12 +1,12 @@
 /* Fundo Geral */
 ion-content {
-    --background: #1A1A1D;
+    --background: var(--app-bg);
 }
 
 /* Cabeçalho */
 .header-toolbar {
-    --background: #1A1A1D;
-    --color: #D4AF37;
+    --background: var(--app-bg);
+    --color: var(--app-gold-text);
 
     ion-title {
         font-weight: bold;
@@ -14,7 +14,7 @@ ion-content {
     }
 
     ion-icon {
-        color: #888888;
+        color: var(--app-muted);
     }
 }
 
@@ -118,4 +118,38 @@ ion-content {
     ion-icon {
         font-size: 32px;
     }
+}
+/* Botões sem aparência de botão (mantêm o visual dos cartões) */
+.horario-info,
+.horario-status,
+.btn-excluir {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn-excluir {
+    display: flex;
+    align-items: center;
+    padding: 6px;
+    margin: -6px -6px -6px 0;
+}
+
+.horario-status.disponivel span {
+    color: #137a13;
+}
+
+.horario-status.agendado {
+    color: #c40000;
+}
+
+.horario-info span {
+    white-space: nowrap;
+}
+
+.horario-status.agendado {
+    text-align: right;
+    margin-left: 10px;
 }

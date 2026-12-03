@@ -1,11 +1,11 @@
 /* Fundo escuro da tela */
 ion-content {
-    --background: #1A1A1D;
+    --background: var(--app-bg);
 }
 
 /* Título Principal */
 .header-logo h1 {
-    color: #D4AF37;
+    color: var(--app-gold-text);
     text-align: center;
     font-weight: 900;
     font-size: 28px;
@@ -14,7 +14,7 @@ ion-content {
 
 /* Subtítulo Criar Conta (Centralizado) */
 .title-cadastro {
-    color: #D4AF37;
+    color: var(--app-gold-text);
     font-weight: bold;
     font-size: 32px;
     margin-top: 40px;
@@ -25,18 +25,18 @@ ion-content {
 /* Configuração das linhas dos inputs */
 .input-item {
     --background: transparent;
-    --color: #FFFFFF;
-    --border-color: #555555;
+    --color: var(--app-text);
+    --border-color: var(--app-border);
     margin-bottom: 10px;
 }
 
 ion-input {
-    --placeholder-color: #888888;
+    --placeholder-color: var(--app-muted);
 }
 
 /* Textos menores */
 .divisor p {
-    color: #888888;
+    color: var(--app-muted);
     text-align: center;
     font-weight: bold;
     margin: 20px 0;
@@ -64,12 +64,12 @@ ion-input {
 .rodape {
     text-align: center;
     margin-top: 40px;
-    color: #FFFFFF;
+    color: var(--app-text);
     font-size: 14px;
 }
 
 .link-login {
-    color: #D4AF37;
+    color: var(--app-gold-text);
     text-decoration: underline;
     font-weight: bold;
 }

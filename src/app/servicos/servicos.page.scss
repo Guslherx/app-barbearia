@@ -1,12 +1,12 @@
 /* Fundo escuro */
 ion-content {
-    --background: #1A1A1D;
+    --background: var(--app-bg);
 }
 
 /* Cabeçalho */
 .header-toolbar {
-    --background: #1A1A1D;
-    --color: #D4AF37;
+    --background: var(--app-bg);
+    --color: var(--app-gold-text);
 
     ion-title {
         font-weight: bold;
@@ -14,16 +14,16 @@ ion-content {
     }
 
     ion-icon {
-        color: #888888;
+        color: var(--app-muted);
     }
 }
 
 /* Cartões de Serviço */
 .servico-card {
-    background-color: #262629;
+    background-color: var(--app-surface);
     border-radius: 15px;
     margin-bottom: 15px;
-    border: 1px solid #333333;
+    border: 1px solid var(--app-border);
 
     /* Classe para quando o item estiver selecionado */
     &.selecionado {
@@ -33,11 +33,11 @@ ion-content {
 
 .servico-item {
     --background: transparent;
-    --color: #FFFFFF;
+    --color: var(--app-text);
 
     ion-thumbnail {
         --border-radius: 8px;
-        background: #1A1A1D;
+        background: var(--app-bg);
         padding: 5px;
         border: 1px solid #D4AF37;
     }
@@ -52,21 +52,21 @@ ion-content {
   }
 
     p {
-        color: #AAAAAA;
+        color: var(--app-muted);
         font-size: 12px;
         font-weight: bold;
     }
 
     .icon-check,
     .icon-add {
-        color: #FFFFFF;
+        color: var(--app-text);
         font-size: 32px;
     }
 }
 
 /* Rodapé */
 ion-footer {
-    background: #1A1A1D;
+    background: var(--app-bg);
 }
 
 .btn-avancar {
@@ -82,12 +82,12 @@ ion-footer {
 }
 
 .footer-total {
-    background-color: #262629;
+    background-color: var(--app-surface);
     padding: 15px;
     text-align: center;
 
     p {
-        color: #D4AF37;
+        color: var(--app-gold-text);
         margin: 0;
         font-weight: bold;
         font-size: 18px;

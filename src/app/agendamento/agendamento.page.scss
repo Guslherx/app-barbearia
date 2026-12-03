@@ -1,12 +1,12 @@
 /* Fundo Geral */
 ion-content {
-    --background: #1A1A1D;
+    --background: var(--app-bg);
 }
 
 /* Cabeçalho */
 .header-toolbar {
-    --background: #1A1A1D;
-    --color: #D4AF37;
+    --background: var(--app-bg);
+    --color: var(--app-gold-text);
 
     ion-title {
         font-weight: bold;
@@ -14,7 +14,7 @@ ion-content {
     }
 
     ion-icon {
-        color: #888888;
+        color: var(--app-muted);
     }
 }
 
@@ -44,7 +44,7 @@ ion-content {
 }
 
 .barbeiro-info p {
-    margin: 0;
+    margin: 0 0 8px;
     font-size: 16px;
     font-weight: bold;
 }
@@ -120,19 +120,37 @@ ion-content {
 
 /* Rodapé */
 .footer-toolbar {
-    --background: #262629;
+    --background: var(--app-surface);
     padding: 5px 20px;
 }
 
 .icone-carrinho {
-    color: #FFFFFF;
+    color: var(--app-text);
     font-size: 30px;
     margin-right: 15px;
 }
 
 .texto-carrinho {
-    color: #D4AF37;
+    color: var(--app-gold-text);
     font-weight: bold;
     font-size: 20px;
     text-align: center;
+}
+.texto-carrinho small {
+    display: block;
+    font-size: 13px;
+    color: var(--app-muted);
+}
+.btn-local {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #000;
+    color: #d4af37;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-weight: bold;
+    font-size: 13px;
+    ion-spinner { width: 16px; height: 16px; color: #d4af37; }
 }

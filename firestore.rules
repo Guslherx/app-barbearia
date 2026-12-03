@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    // Barbeiro: documento usuarios/{uid} com admin == true (definido no console do Firebase).
+    function admin() {
+      return logado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.admin == true;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || admin());
+      // Ninguém se cadastra como admin pelo app.
+      allow create: if logado() && request.auth.uid == uid && request.resource.data.admin == false;
+      allow update: if logado() && request.auth.uid == uid
+        && request.resource.data.admin == resource.data.admin;
+    }
+
+    match /servicos/{id} {
+      allow read: if logado();
+      allow write: if admin();
+    }
+
+    match /horarios/{id} {
+      // Data, início e fim do horário só o barbeiro muda.
+      function camposDoAgendamento() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'clienteId', 'clienteNome', 'servicos', 'total', 'duracao', 'agendadoEm']);
+      }
+
+      // Cliente vê só horários livres e os próprios agendamentos; o barbeiro vê tudo.
+      allow read: if admin()
+        || (logado() && (resource.data.status == 'disponivel'
+                         || resource.data.clienteId == request.auth.uid));
+      allow create, delete: if admin();
+      // Cliente só pode marcar um horário livre, em nome dele mesmo...
+      allow update: if admin()
+        || (logado()
+            && resource.data.status == 'disponivel'
+            && request.resource.data.status == 'agendado'
+            && request.resource.data.clienteId == request.auth.uid
+            && camposDoAgendamento())
+        // ...ou cancelar o próprio agendamento (o horário volta a ficar livre).
+        || (logado()
+            && resource.data.status == 'agendado'
+            && resource.data.clienteId == request.auth.uid
+            && request.resource.data.status == 'disponivel'
+            && request.resource.data.clienteId == null
+            && camposDoAgendamento());
+    }
+  }
+}
