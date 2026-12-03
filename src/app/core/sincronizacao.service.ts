@@ -8,7 +8,7 @@ import { Horario, Servico } from './modelos';
 const CHAVE = 'reservas-pendentes';
 const TAG_SYNC = 'reservas';
 
-interface ReservaPendente {
+export interface ReservaPendente {
   horarioId: string;
   uid: string;
   data: string;
@@ -58,6 +58,11 @@ export class SincronizacaoService {
     } catch {
       /* navegador sem Background Sync: o evento "online" faz o envio */
     }
+  }
+
+  /** Remove da fila um agendamento feito offline que ainda não foi enviado. */
+  descartar(horarioId: string): void {
+    this.salvar(this.pendentes.filter((r) => r.horarioId !== horarioId));
   }
 
   /** Envia os agendamentos guardados; os que falharem por falta de rede continuam na fila. */

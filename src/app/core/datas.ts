@@ -32,3 +32,14 @@ function capitalizar(s: string): string {
 export function formatarPreco(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
+
+/** "2026-12-05" → "Sábado, 05/12" (ou "Hoje, 05/12" / "Amanhã, 06/12"). */
+export function rotuloData(iso: string): string {
+  const [a, m, d] = iso.split('-').map(Number);
+  const data = new Date(a, m - 1, d);
+  const hoje = new Date();
+  const diff = Math.round((data.getTime() - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime()) / 86400000);
+  const nome =
+    diff === 0 ? 'Hoje' : diff === 1 ? 'Amanhã' : capitalizar(data.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]);
+  return `${nome}, ${pad(d)}/${pad(m)}`;
+}

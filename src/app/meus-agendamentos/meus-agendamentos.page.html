@@ -1,0 +1,63 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/servicos" icon="arrow-back-outline" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Meus agendamentos</ion-title>
+    <ion-buttons slot="end">
+      <app-theme-toggle></app-theme-toggle>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <p class="msg-erro" *ngIf="erro" role="alert">{{ erro }}</p>
+  <div class="vazio" *ngIf="carregando"><ion-spinner name="crescent"></ion-spinner></div>
+
+  <!-- Feitos sem internet, aguardando envio -->
+  <div class="ag-card pendente" *ngFor="let r of pendentes">
+    <div class="ag-topo">
+      <strong>{{ r.rotuloDia }} • {{ r.inicio }}</strong>
+      <span class="selo">Aguardando internet</span>
+    </div>
+    <p>{{ nomes(r) }}</p>
+    <button class="btn-cancelar" (click)="descartarPendente(r)">Remover</button>
+  </div>
+
+  <ng-container *ngIf="!carregando">
+    <h2 class="secao">Próximos</h2>
+    <p class="vazio" *ngIf="!proximos.length && !pendentes.length">
+      Você não tem agendamentos marcados.
+    </p>
+
+    <div class="ag-card" *ngFor="let h of proximos">
+      <div class="ag-topo">
+        <strong>{{ dia(h.data) }} • {{ h.inicio }} - {{ h.fim }}</strong>
+      </div>
+      <p>{{ (h.servicos ?? []).join(' + ') }}</p>
+      <p class="total">{{ preco(h.total) }}<span *ngIf="h.duracao"> • {{ h.duracao }} min</span></p>
+      <button class="btn-cancelar" (click)="cancelar(h)" [disabled]="cancelando === h.id">
+        <ion-spinner *ngIf="cancelando === h.id" name="dots"></ion-spinner>
+        <ng-container *ngIf="cancelando !== h.id">
+          <ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon> Cancelar
+        </ng-container>
+      </button>
+    </div>
+
+    <ion-button expand="block" class="btn-novo" routerLink="/servicos" routerDirection="back">
+      <ion-icon name="add" slot="start"></ion-icon> Novo agendamento
+    </ion-button>
+
+    <ng-container *ngIf="anteriores.length">
+      <h2 class="secao">Anteriores</h2>
+      <div class="ag-card passado" *ngFor="let h of anteriores">
+        <div class="ag-topo">
+          <strong>{{ dia(h.data) }} • {{ h.inicio }}</strong>
+        </div>
+        <p>{{ (h.servicos ?? []).join(' + ') }} <span *ngIf="h.total != null">• {{ preco(h.total) }}</span></p>
+      </div>
+    </ng-container>
+  </ng-container>
+
+</ion-content>

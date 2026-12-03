@@ -48,7 +48,22 @@ export class HorariosService {
     return updateDoc(doc(db, 'horarios', id), { inicio, fim });
   }
 
-  /** Volta um horário agendado para disponível (cancelamento pelo barbeiro). */
+  /** Cliente: os próprios agendamentos (próximos e anteriores), atualizados em tempo real. */
+  observarDoCliente(uid: string, cb: (h: Horario[]) => void, erro: (e: unknown) => void): Unsubscribe {
+    return onSnapshot(
+      query(col(), where('clienteId', '==', uid)),
+      (snap) =>
+        cb(
+          snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<Horario, 'id'>) }))
+            .filter((h) => h.status === 'agendado')
+            .sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio)),
+        ),
+      erro,
+    );
+  }
+
+  /** Volta um horário agendado para disponível (cancelamento pelo barbeiro ou pelo próprio cliente). */
   liberar(id: string): Promise<void> {
     return updateDoc(doc(db, 'horarios', id), {
       status: 'disponivel',

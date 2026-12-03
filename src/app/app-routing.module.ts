@@ -33,6 +33,11 @@ const routes: Routes = [
     loadChildren: () => import('./agendamento/agendamento.module').then( m => m.AgendamentoPageModule)
   },
   {
+    path: 'meus-agendamentos',
+    canActivate: [logadoGuard],
+    loadChildren: () => import('./meus-agendamentos/meus-agendamentos.module').then( m => m.MeusAgendamentosPageModule)
+  },
+  {
     path: 'gerenciar-horarios',
     canActivate: [adminGuard],
     loadChildren: () => import('./gerenciar-horarios/gerenciar-horarios.module').then( m => m.GerenciarHorariosPageModule)

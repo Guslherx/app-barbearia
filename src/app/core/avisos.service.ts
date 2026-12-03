@@ -8,6 +8,7 @@ import { Horario } from './modelos';
 /**
  * Contador no ícone (Badging API) e notificações.
  * - Barbeiro: o ícone mostra quantos agendamentos futuros existem e ele é avisado de cada novo.
+ * - Barbeiro: também é avisado quando um cliente cancela.
  * - Cliente: o ícone mostra quantos agendamentos ele tem e ele é avisado se o barbeiro cancelar.
  */
 @Injectable({ providedIn: 'root' })
@@ -16,6 +17,8 @@ export class AvisosService {
   private uidAtual?: string;
   private conhecidos = new Map<string, Horario>();
   private primeiraLeitura = true;
+  /** Horários cancelados/excluídos neste aparelho: não geram aviso para quem fez a ação. */
+  private feitosAqui = new Set<string>();
 
   constructor(private auth: AuthService) {}
 
@@ -72,6 +75,11 @@ export class AvisosService {
     );
   }
 
+  /** Marca um cancelamento/exclusão feito por este usuário, para não avisá-lo da própria ação. */
+  ignorar(id: string): void {
+    this.feitosAqui.add(id);
+  }
+
   /** Para de acompanhar e limpa o contador (ao sair da conta). */
   encerrar(): void {
     this.parar?.();
@@ -92,9 +100,18 @@ export class AvisosService {
           );
         }
       }
+      for (const [id, h] of this.conhecidos) {
+        if (!agora.has(id) && !this.feitosAqui.delete(id)) {
+          void this.notificar(
+            'Agendamento cancelado ❌',
+            `${h.clienteNome} cancelou o horário de ${formatarDia(h.data)} às ${h.inicio}.`,
+            '/gerenciar-horarios',
+          );
+        }
+      }
     } else {
       for (const [id, h] of this.conhecidos) {
-        if (!agora.has(id)) {
+        if (!agora.has(id) && !this.feitosAqui.delete(id)) {
           void this.notificar(
             'Agendamento cancelado',
             `Seu horário de ${formatarDia(h.data)} às ${h.inicio} foi cancelado pela barbearia.`,

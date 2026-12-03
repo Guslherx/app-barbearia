@@ -95,7 +95,14 @@ export class GerenciarHorariosPage implements OnInit, OnDestroy {
       message: `Excluir o horário ${h.inicio} - ${h.fim}?${extra}`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Excluir', role: 'destructive', handler: () => this.executar(() => this.horariosService.excluir(h.id), 'Horário excluído.') },
+        {
+          text: 'Excluir',
+          role: 'destructive',
+          handler: () => {
+            if (h.status === 'agendado') this.avisos.ignorar(h.id);
+            return this.executar(() => this.horariosService.excluir(h.id), 'Horário excluído.');
+          },
+        },
       ],
     });
     await a.present();
@@ -114,7 +121,10 @@ export class GerenciarHorariosPage implements OnInit, OnDestroy {
       botoes.push({
         text: 'Cancelar agendamento',
         icon: 'refresh-outline',
-        handler: () => void this.executar(() => this.horariosService.liberar(h.id), 'Horário liberado.'),
+        handler: () => {
+          this.avisos.ignorar(h.id);
+          void this.executar(() => this.horariosService.liberar(h.id), 'Horário liberado.');
+        },
       });
     }
     botoes.push(

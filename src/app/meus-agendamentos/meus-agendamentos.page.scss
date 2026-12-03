@@ -1,0 +1,101 @@
+ion-content {
+  --background: var(--app-bg);
+}
+
+.header-toolbar {
+  --background: var(--app-bg);
+  --color: var(--app-gold-text);
+
+  ion-title {
+    font-weight: bold;
+    font-size: 20px;
+  }
+
+  ion-icon {
+    color: var(--app-muted);
+  }
+}
+
+.secao {
+  color: var(--app-gold-text);
+  font-size: 16px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 8px 0 12px;
+}
+
+.ag-card {
+  background: var(--app-surface);
+  border: 2px solid var(--app-gold);
+  border-radius: 15px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  color: var(--app-text);
+
+  p {
+    margin: 6px 0 0;
+    color: var(--app-muted);
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  .total {
+    color: var(--app-gold-text);
+  }
+
+  &.passado {
+    border: 1px solid var(--app-border);
+    opacity: 0.75;
+  }
+
+  &.pendente {
+    border-style: dashed;
+  }
+}
+
+.ag-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.selo {
+  background: var(--app-gold);
+  color: #000;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.btn-cancelar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  background: none;
+  border: 2px solid #c40000;
+  color: #c40000;
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+:host-context(.ion-palette-dark) .btn-cancelar {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+
+.btn-novo {
+  --background: #d4af37;
+  --color: #000;
+  --border-radius: 25px;
+  font-weight: 900;
+  margin: 8px 0 24px;
+}

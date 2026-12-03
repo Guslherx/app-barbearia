@@ -28,19 +28,31 @@ service cloud.firestore {
     }
 
     match /horarios/{id} {
+      // Data, início e fim do horário só o barbeiro muda.
+      function camposDoAgendamento() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'clienteId', 'clienteNome', 'servicos', 'total', 'duracao', 'agendadoEm']);
+      }
+
       // Cliente vê só horários livres e os próprios agendamentos; o barbeiro vê tudo.
       allow read: if admin()
         || (logado() && (resource.data.status == 'disponivel'
                          || resource.data.clienteId == request.auth.uid));
       allow create, delete: if admin();
-      // Cliente só pode marcar um horário livre, em nome dele mesmo.
+      // Cliente só pode marcar um horário livre, em nome dele mesmo...
       allow update: if admin()
         || (logado()
             && resource.data.status == 'disponivel'
             && request.resource.data.status == 'agendado'
             && request.resource.data.clienteId == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['status', 'clienteId', 'clienteNome', 'servicos', 'total', 'duracao', 'agendadoEm']));
+            && camposDoAgendamento())
+        // ...ou cancelar o próprio agendamento (o horário volta a ficar livre).
+        || (logado()
+            && resource.data.status == 'agendado'
+            && resource.data.clienteId == request.auth.uid
+            && request.resource.data.status == 'disponivel'
+            && request.resource.data.clienteId == null
+            && camposDoAgendamento());
     }
   }
 }
