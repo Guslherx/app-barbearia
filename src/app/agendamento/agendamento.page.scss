@@ -44,7 +44,7 @@ ion-content {
 }
 
 .barbeiro-info p {
-    margin: 0;
+    margin: 0 0 8px;
     font-size: 16px;
     font-weight: bold;
 }
@@ -140,4 +140,17 @@ ion-content {
     display: block;
     font-size: 13px;
     color: var(--app-muted);
+}
+.btn-local {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #000;
+    color: #d4af37;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-weight: bold;
+    font-size: 13px;
+    ion-spinner { width: 16px; height: 16px; color: #d4af37; }
 }

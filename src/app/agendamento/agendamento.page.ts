@@ -8,6 +8,7 @@ import { formatarPreco, horaAtual, proximosDias } from '../core/datas';
 import { HorarioIndisponivelError, HorariosService } from '../core/horarios.service';
 import { Dia, Horario } from '../core/modelos';
 import { SincronizacaoService } from '../core/sincronizacao.service';
+import { BARBEARIA, LocalizacaoService, Posicao, formatarDistancia } from '../core/localizacao.service';
 
 @Component({
   selector: 'app-agendamento',
@@ -24,6 +25,11 @@ export class AgendamentoPage implements OnInit, OnDestroy {
   salvando = false;
   erro = '';
 
+  /** GPS: distância do cliente até a barbearia. */
+  distancia = '';
+  localizando = false;
+  private posicao?: Posicao;
+
   private parar?: Unsubscribe;
 
   constructor(
@@ -34,6 +40,7 @@ export class AgendamentoPage implements OnInit, OnDestroy {
     private router: Router,
     private alert: AlertController,
     private sincronizacao: SincronizacaoService,
+    private local: LocalizacaoService,
   ) {}
 
   ngOnInit(): void {
@@ -51,6 +58,46 @@ export class AgendamentoPage implements OnInit, OnDestroy {
 
   preco(v: number): string {
     return formatarPreco(v);
+  }
+
+  escolherHorario(h: Horario): void {
+    this.horarioSelecionado = h;
+    this.local.vibrarLeve();
+  }
+
+  /** Recurso nativo (GPS): mostra a distância até a barbearia e oferece a rota no mapa. */
+  async comoChegar(): Promise<void> {
+    if (this.localizando) return;
+    this.localizando = true;
+    this.cdr.markForCheck();
+    try {
+      this.posicao = await this.local.posicaoAtual();
+      const km = this.local.distanciaKm(this.posicao);
+      this.distancia = formatarDistancia(km);
+      const minutos = Math.max(1, Math.round((km / 30) * 60)); // ~30 km/h na cidade
+      const a = await this.alert.create({
+        header: 'Como chegar 📍',
+        message: `${BARBEARIA.endereco}. Você está a ${this.distancia} da ${BARBEARIA.nome} (cerca de ${minutos} min de carro).`,
+        buttons: [
+          { text: 'Fechar', role: 'cancel' },
+          { text: 'Abrir no mapa', handler: () => void window.open(this.local.rotaUrl(this.posicao), '_blank', 'noopener') },
+        ],
+      });
+      await a.present();
+    } catch (e) {
+      const a = await this.alert.create({
+        header: 'Localização indisponível',
+        message: (e as Error).message,
+        buttons: [
+          { text: 'Fechar', role: 'cancel' },
+          { text: 'Abrir no mapa', handler: () => void window.open(this.local.rotaUrl(), '_blank', 'noopener') },
+        ],
+      });
+      await a.present();
+    } finally {
+      this.localizando = false;
+      this.cdr.markForCheck();
+    }
   }
 
   selecionarDia(data: string): void {
@@ -111,6 +158,7 @@ export class AgendamentoPage implements OnInit, OnDestroy {
     this.salvando = true;
     try {
       await this.horariosService.reservar(h.id, perfil, this.carrinho.itens);
+      this.local.vibrarSucesso();
       const a = await this.alert.create({
         header: 'Horário marcado com sucesso!',
         message: `${dia} às ${h.inicio} • ${this.carrinho.resumo}`,

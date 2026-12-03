@@ -19,6 +19,11 @@
     <div class="barbeiro-info">
       <h2>Tom - Barbeiro Oficial</h2>
       <p>★ 4.9 (140 avaliações)</p>
+      <button class="btn-local" (click)="comoChegar()" [disabled]="localizando">
+        <ion-spinner *ngIf="localizando" name="dots"></ion-spinner>
+        <ion-icon *ngIf="!localizando" name="navigate" aria-hidden="true"></ion-icon>
+        {{ distancia ? distancia + ' de você • Como chegar' : 'Como chegar' }}
+      </button>
     </div>
   </div>
 
@@ -46,7 +51,7 @@
       class="horario-btn"
       [class.selecionado]="h.id === horarioSelecionado?.id"
       [attr.aria-pressed]="h.id === horarioSelecionado?.id"
-      (click)="horarioSelecionado = h"
+      (click)="escolherHorario(h)"
     >
       {{ h.inicio }}
     </button>
